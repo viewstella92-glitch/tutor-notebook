@@ -9,7 +9,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Noto+Sans+Thai+Looped:wght@400;500;700&display=swap" rel="stylesheet">
@@ -94,7 +93,6 @@ nav button{white-space:nowrap;font-size:.85rem;padding:9px 2px}
 </style>
 </head>
 <body>
-<div id="auth"><div class="authbox"><img id="authimg" alt=""><h1 style="margin:0">สมุดติวเตอร์</h1><div class="meta">ล็อกอินเพื่อให้ข้อมูลซิงก์ทุกเครื่อง</div><input id="a-e" type="email" placeholder="อีเมล" autocomplete="email"><input id="a-p" type="password" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัว)" autocomplete="current-password"><div class="err" id="a-err"></div><button class="btn" id="a-in">เข้าสู่ระบบ</button><button class="btn ghost" id="a-up">สมัครใช้งานครั้งแรก</button></div></div>
 <main>
 <div class="board"><img id="hdrimg" alt="" width="64" height="64"><div style="flex:1;min-width:0"><h1>สมุดติวเตอร์</h1><div class="bsub" id="date"></div><div class="lv" id="lv"></div></div></div>
 <p class="sub" id="sync">กำลังโหลดข้อมูล…</p>
@@ -109,15 +107,15 @@ nav button{white-space:nowrap;font-size:.85rem;padding:9px 2px}
   <button role="tab" data-t="sum" aria-selected="false">📊 สรุป</button>
 </nav>
 <section id="view"></section>
-<p class="foot">ข้อมูลบันทึกอัตโนมัติ · <button class="x" id="logout">ออกจากระบบ</button></p>
+<p class="foot">ข้อมูลบันทึกอัตโนมัติ ☁️</p>
 </main>
 <script>
 (function(){
 try{var q=document.createElement('script');q.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';q.async=true;document.head.appendChild(q)}catch(e){}
 window.addEventListener('error',function(ev){var el=document.getElementById('sync');if(el)el.textContent='เกิดข้อผิดพลาด: '+(ev.message||'ไม่ทราบสาเหตุ')});
 window.addEventListener('unhandledrejection',function(ev){var el=document.getElementById('sync');if(el&&ev.reason)el.textContent='เกิดข้อผิดพลาด: '+String(ev.reason.message||ev.reason).slice(0,120)});
-var S={students:[],lessons:[]},tab='sched',showForm=false,showPast=false,editId=null,msgSid=null,sumM=today().slice(0,7),bk=null,invSid=null,invImg=null,pkgSid=null,serSel=null,msgEn=false,armed=null,saveT=null,dbDoc=null,sb=null,me=null,lastSync=0,dirty=false;
-var SB_URL='https://ailjqgahjjnlhlabooip.supabase.co',SB_KEY='sb_publishable_B_zlp3cP_yNkMl60QPQtGA_kxccCL0j';
+var S={students:[],lessons:[]},tab='sched',showForm=false,showPast=false,editId=null,msgSid=null,sumM=today().slice(0,7),bk=null,invSid=null,invImg=null,pkgSid=null,serSel=null,msgEn=false,armed=null,saveT=null,dbDoc=null,lastSync=0,dirty=false;
+var SB_URL='https://ailjqgahjjnlhlabooip.supabase.co',SB_KEY='sb_publishable_B_zlp3cP_yNkMl60QPQtGA_kxccCL0j',SYNC_CODE='4cc2bf33cc5bbc84a25190466d542fe2dadffafc';
 var LS='tutor-schedule-v1';var ICON='data:image/webp;base64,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';
 function $(id){return document.getElementById(id)}
 function uid(){return Math.random().toString(36).slice(2,9)}
@@ -136,26 +134,23 @@ function parentMsg(s,ls,sum,en){
   return 'สรุปค่าเรียนของ '+(s?s.name:'')+'\n'+lines.join('\n')+'\nรวมค้างชำระ '+baht(sum)+' ('+ls.length+' คาบ)'+pay+'\nขอบคุณมาก';
 }
 function loadLocal(){try{var r=localStorage.getItem(LS);if(r){var o=JSON.parse(r);if(o&&o.students&&o.lessons)return o}}catch(e){}return null}
+function rpc(fn,args){
+  return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  if(!sb||!me)return;
   dirty=true;
   clearTimeout(saveT);
   saveT=setTimeout(pushRemote,600);
 }
 function pushRemote(){
-  if(!sb||!me)return Promise.resolve();
-  var ts=new Date().toISOString();
-  return sb.from('tutor_docs').upsert({user_id:me,data:{students:S.students,lessons:S.lessons,settings:S.settings||{}},updated_at:ts}).then(function(r){
-    if(r.error){$('sync').textContent='บันทึกในเครื่องนี้ (ซิงก์ไม่สำเร็จ)';return}
+  return rpc('tutor_put',{p_code:SYNC_CODE,p_data:{students:S.students,lessons:S.lessons,settings:S.settings||{}}}).then(function(ts){
     lastSync=Date.parse(ts);dirty=false;$('sync').textContent='บันทึกแล้ว ☁️';
-  });
+  }).catch(function(){$('sync').textContent='บันทึกในเครื่องนี้ (ซิงก์ไม่สำเร็จ)'});
 }
 function pullRemote(initial){
-  if(!sb||!me)return Promise.resolve();
-  return sb.from('tutor_docs').select('data,updated_at').eq('user_id',me).maybeSingle().then(function(r){
-    if(r.error){$('sync').textContent='ซิงก์ไม่สำเร็จ ใช้ข้อมูลในเครื่องนี้';return}
-    var row=r.data;
+  return rpc('tutor_get',{p_code:SYNC_CODE}).then(function(rows){
+    var row=rows&&rows[0];
     if(row&&row.data&&row.data.students&&row.data.lessons){
       if(initial||Date.parse(row.updated_at)>lastSync){
         S={students:row.data.students,lessons:row.data.lessons,settings:row.data.settings||{}};
@@ -163,22 +158,20 @@ function pullRemote(initial){
         try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
         $('sync').textContent='ซิงก์แล้ว ☁️';render();
       }
-    }else{return pushRemote()}
-  });
+    }else if(initial){return pushRemote()}
+  }).catch(function(){$('sync').textContent='ซิงก์ไม่สำเร็จ ใช้ข้อมูลในเครื่องนี้'});
 }
 function change(){save();render();setTimeout(rewards,700)}
 
-/* ---- เกม: XP / เลเวล / สตรีค / เหรียญ ---- */
-var TITLES=['ครูฝึกหัด','ครูมือใหม่','ครูประจำ','ครูเก๋า','ครูดาวเด่น','ครูมือทอง','ครูตำนาน','ปรมาจารย์'];
+/* ---- เกม: สตรีค / เหรียญ ---- */
 function weekKey(d){var t=new Date(d+'T00:00:00'),dow=(t.getDay()+6)%7;return addDays(d,-dow)}
 function stats(){
-  var done=S.lessons.filter(function(l){return l.status==='done'}),hrs=0,paidN=0;
-  done.forEach(function(l){hrs+=l.hours;if(l.paid)paidN++});
-  var xp=Math.round(hrs*10+paidN*5),lv=Math.floor(Math.sqrt(xp/20))+1;
+  var done=S.lessons.filter(function(l){return l.status==='done'}),hrs=0;
+  done.forEach(function(l){hrs+=l.hours});
   var wk={};done.forEach(function(l){wk[weekKey(l.date)]=1});
   var st=0,k=weekKey(today());if(!wk[k])k=addDays(k,-7);
   while(wk[k]){st++;k=addDays(k,-7)}
-  return {n:done.length,hrs:hrs,xp:xp,lv:lv,cur:20*(lv-1)*(lv-1),nxt:20*lv*lv,streak:st};
+  return {n:done.length,hrs:hrs,streak:st};
 }
 function badges(st){
   var due=0;S.lessons.forEach(function(l){if(l.status==='done'&&!l.paid)due+=l.fee});
@@ -195,8 +188,8 @@ function badges(st){
   ];
 }
 function lvbar(){
-  var s=stats(),t=TITLES[Math.min(s.lv-1,TITLES.length-1)],el=$('lv');if(!el)return;
-  el.innerHTML='<div class="lvt"><span>Lv.'+s.lv+' '+t+'</span><span>'+s.xp+'/'+s.nxt+' XP'+(s.streak?' · 🔥'+s.streak+' สัปดาห์':'')+'</span></div><div class="lvb"><i style="width:'+Math.round((s.xp-s.cur)/(s.nxt-s.cur)*100)+'%"></i></div>';
+  var st=stats(),el=$('lv');if(!el)return;
+  el.innerHTML=st.streak?'<div class="lvt"><span>🔥 สอนต่อเนื่อง '+st.streak+' สัปดาห์</span></div>':'';
 }
 function badgeHTML(){
   var st=stats(),had=(S.settings||{}).bd||[],bs=badges(st);
@@ -205,12 +198,9 @@ function badgeHTML(){
 function rewards(){
   var st=stats(),bs=badges(st),c=S.settings=S.settings||{},first=!c.bd,had=c.bd||[],news=[];
   bs.forEach(function(b){if(b.on&&had.indexOf(b.id)<0){had.push(b.id);if(!first)news.push(b)}});
-  var lvUp=c.lv&&st.lv>c.lv;
-  if(first||c.lv!==st.lv||news.length){c.bd=had;c.lv=st.lv;save()}
-  if(lvUp){burst();toast('⬆️ เลเวลอัป! Lv.'+st.lv+' '+TITLES[Math.min(st.lv-1,TITLES.length-1)])}
-  else if(news.length){burst();toast('🏆 ได้เหรียญ: '+news[0].t)}
+  if(first||news.length){c.bd=had;save()}
+  if(news.length){burst();toast('🏆 ได้เหรียญ: '+news[0].t)}
 }
-
 function totals(){
   var hi=$('hdrimg');if(hi&&!hi.getAttribute('src'))hi.src=ICON;$('date').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
   var m=today().slice(0,7),inc=0,due=0;
@@ -489,37 +479,12 @@ $('view').addEventListener('click',function(e){
   }
 });
 
-var SEED={"students":[{"id":"yv41ejw","name":"L","pkgs":[{"date":"2026-11-21","lessons":10,"price":3000}],"rate":300},{"id":"qbi77ji","name":"Yoaan Alicia","rate":250},{"id":"0byu75w","name":"น้องเอื้อ","rate":225}],"lessons":[{"date":"2026-11-28","fee":300,"hours":1,"id":"zd6w7cz","note":"IGCSE PHYSICS","paid":true,"paidAt":"2026-11-29","pk":true,"ser":"1ai86xf","sid":"yv41ejw","status":"done","time":"09:00"},{"date":"2026-12-05","fee":300,"hours":1,"id":"vi06czx","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2026-12-12","fee":300,"hours":1,"id":"ekbflhg","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2026-12-19","fee":300,"hours":1,"id":"thzm8wa","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2026-12-26","fee":300,"hours":1,"id":"ceslqz3","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2027-01-02","fee":300,"hours":1,"id":"29wv8ct","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2027-01-09","fee":300,"hours":1,"id":"khi7h1c","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2027-01-16","fee":300,"hours":1,"id":"0x6j1z5","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2026-11-28","fee":500,"hours":2,"id":"o4ivd1u","note":"Adding Fraction and Solving Equation","paid":true,"paidAt":"2026-11-29","ser":"gmer8kl","sid":"qbi77ji","status":"done","time":"10:00"},{"date":"2026-12-05","fee":500,"hours":2,"id":"kvvg3fp","note":"","paid":false,"paidAt":null,"ser":"gmer8kl","sid":"qbi77ji","status":"plan","time":"10:00"},{"date":"2026-12-12","fee":500,"hours":2,"id":"zk6pmqh","note":"","paid":false,"paidAt":null,"ser":"gmer8kl","sid":"qbi77ji","status":"plan","time":"10:00"},{"date":"2026-12-19","fee":500,"hours":2,"id":"ysl3bgz","note":"","paid":false,"paidAt":null,"ser":"gmer8kl","sid":"qbi77ji","status":"plan","time":"10:00"},{"date":"2026-12-26","fee":500,"hours":2,"id":"9z74s60","note":"","paid":false,"paidAt":null,"ser":"gmer8kl","sid":"qbi77ji","status":"plan","time":"10:00"},{"date":"2027-01-02","fee":500,"hours":2,"id":"gg7aqc0","note":"","paid":false,"paidAt":null,"ser":"gmer8kl","sid":"qbi77ji","status":"plan","time":"10:00"},{"date":"2027-01-09","fee":500,"hours":2,"id":"s0pj5xp","note":"","paid":false,"paidAt":null,"ser":"gmer8kl","sid":"qbi77ji","status":"plan","time":"10:00"},{"date":"2027-01-16","fee":500,"hours":2,"id":"2cbanf3","note":"","paid":false,"paidAt":null,"ser":"gmer8kl","sid":"qbi77ji","status":"plan","time":"10:00"},{"date":"2027-01-23","fee":300,"hours":1,"id":"1vq4313","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2027-01-30","fee":300,"hours":1,"id":"vhiyxx9","note":"","paid":false,"paidAt":null,"ser":"1ai86xf","sid":"yv41ejw","status":"plan","time":"09:00"},{"date":"2026-11-28","fee":337.5,"hours":1.5,"id":"ot22jgx","note":"งานและพลังงาน","paid":true,"paidAt":"2026-11-29","ser":"5xxz329","sid":"0byu75w","status":"done","time":"13:00"},{"date":"2026-12-05","fee":337.5,"hours":1.5,"id":"8s2abi9","note":"","paid":false,"paidAt":null,"pk":false,"ser":"5xxz329","sid":"0byu75w","status":"plan","time":"13:00"},{"date":"2026-12-12","fee":337.5,"hours":1.5,"id":"w6k2gs1","note":"","paid":false,"paidAt":null,"ser":"5xxz329","sid":"0byu75w","status":"plan","time":"13:00"},{"date":"2026-12-19","fee":337.5,"hours":1.5,"id":"8qgrq68","note":"","paid":false,"paidAt":null,"ser":"5xxz329","sid":"0byu75w","status":"plan","time":"13:00"},{"date":"2026-12-26","fee":337.5,"hours":1.5,"id":"068yw00","note":"","paid":false,"paidAt":null,"ser":"5xxz329","sid":"0byu75w","status":"plan","time":"13:00"},{"date":"2027-01-02","fee":337.5,"hours":1.5,"id":"fumiu1d","note":"","paid":false,"paidAt":null,"ser":"5xxz329","sid":"0byu75w","status":"plan","time":"13:00"},{"date":"2027-01-09","fee":337.5,"hours":1.5,"id":"spqf77t","note":"","paid":false,"paidAt":null,"ser":"5xxz329","sid":"0byu75w","status":"plan","time":"13:00"},{"date":"2027-01-16","fee":337.5,"hours":1.5,"id":"nqp20wu","note":"","paid":false,"paidAt":null,"ser":"5xxz329","sid":"0byu75w","status":"plan","time":"13:00"},{"date":"2026-11-29","fee":337.5,"hours":1.5,"id":"cac1425","note":"ทบกวนการเคลื่อนที่แบบโปรเจกไทล์","paid":false,"paidAt":null,"ser":null,"sid":"0byu75w","status":"done","time":"13:00"}],"settings":{"acc":"172-3-99693-3","accname":"ปวิชญา เพี้ยงจันทร์ Pawitchaya Piangjan","bank":"K bank กสิกรไทย","pp":"0654355990","teacher":"View"}};
-var local=loadLocal();if(local)S=local;else{S=JSON.parse(JSON.stringify(SEED));local=S;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}if(!S.settings)S.settings={};
+var local=loadLocal();if(local)S=local;if(!S.settings)S.settings={};
 $('sync').textContent=local?'บันทึกในเครื่องนี้':'เริ่มต้นใช้งาน: เพิ่มนักเรียนคนแรก';
 render();
 
-function showAuth(on,msg){$('auth').className=on?'on':'';if(msg)$('a-err').textContent=msg}
-function afterLogin(user){me=user.id;showAuth(false);$('sync').textContent='กำลังซิงก์…';pullRemote(true)}
-function doAuth(up){
-  var e=$('a-e').value.trim(),p=$('a-p').value;
-  if(!e||p.length<8){$('a-err').textContent='ใส่อีเมลและรหัสผ่านอย่างน้อย 8 ตัว';return}
-  $('a-err').textContent='กำลังดำเนินการ…';
-  (up?sb.auth.signUp({email:e,password:p}):sb.auth.signInWithPassword({email:e,password:p})).then(function(r){
-    if(r.error){$('a-err').textContent='ไม่สำเร็จ: '+r.error.message;return}
-    if(r.data&&r.data.session){afterLogin(r.data.user)}
-    else{$('a-err').textContent='สมัครแล้ว กรุณายืนยันอีเมล แล้วกลับมาเข้าสู่ระบบ'}
-  });
-}
-try{
-  sb=window.supabase.createClient(SB_URL,SB_KEY);
-  $('authimg').src=ICON;
-  $('a-in').onclick=function(){doAuth(false)};
-  $('a-up').onclick=function(){doAuth(true)};
-  $('logout').onclick=function(){
-    (dirty?pushRemote():Promise.resolve()).then(function(){return sb.auth.signOut()}).then(function(){
-      me=null;try{localStorage.removeItem(LS)}catch(e){}
-      S={students:[],lessons:[],settings:{}};render();showAuth(true,'ออกจากระบบแล้ว');
-    });
-  };
-  sb.auth.getSession().then(function(r){var ses=r.data&&r.data.session;if(ses)afterLogin(ses.user);else showAuth(true)});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&me&&!dirty)pullRemote(false)});
-}catch(e){$('sync').textContent='ซิงก์ไม่ได้ ใช้ข้อมูลในเครื่องนี้'}
+pullRemote(true);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!dirty)pullRemote(false)});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
 </script>
