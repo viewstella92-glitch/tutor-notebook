@@ -47,8 +47,8 @@ h2:first-child{margin-top:6px}
 .nm{font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
 .nm span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .end{display:flex;gap:6px;align-items:center;flex:none}
-.av{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font-size:1.1rem;background:color-mix(in srgb,var(--c,#888) 18%,var(--card));border:2px solid var(--c,#888);flex:none}
-.av.lg{width:44px;height:44px;font-size:1.4rem}
+.av{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font:700 1rem/1 "Mali","Noto Sans Thai Looped",sans-serif;color:#fff;background:var(--c,#888);border:0;flex:none}
+.av.lg{width:44px;height:44px;font-size:1.2rem}
 .tag{font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--okbg);color:var(--ok);white-space:nowrap;font-weight:500}
 .tag.w{background:var(--warnbg);color:var(--warn)}
 .tag.m{background:var(--line);color:var(--mute)}
@@ -87,8 +87,10 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0}
 .opt span{display:inline-block;padding:8px 14px;border:1.5px solid var(--line);border-radius:99px;font-size:.92rem;color:var(--ink);background:var(--bg)}
 .opt input:checked+span{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
 .opt input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
-.opt.sw span{width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.opt.sw span{width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;border:0;background:var(--c);color:#fff;font-weight:700}
 .opt.sw input:checked+span{background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}
+.opt.sw input:checked+span:after{content:"✓"}
+.btn:disabled{opacity:.45}
 .rowf{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .sub2{font-weight:700;margin:18px 0 8px;font-size:.95rem}
 details{background:var(--card);border-radius:16px;box-shadow:var(--sh);margin-bottom:12px;padding:0 14px}
@@ -173,7 +175,7 @@ function setSync(m,bad){var el=$('sync');if(!el)return;el.textContent=m;el.class
 window.addEventListener('error',function(ev){setSync('เกิดข้อผิดพลาด: '+(ev.message||''),true)});
 window.addEventListener('unhandledrejection',function(ev){if(ev.reason)setSync('เกิดข้อผิดพลาด: '+String(ev.reason.message||ev.reason).slice(0,80),true)});
 
-var S={students:[],lessons:[],settings:{}},tab='today',sched='up',pastN=40,wkStart=null,selDay=null,undoSnap=null,sheet=null,sumM='',invImg=null,msgEn=false,armed=null,bk=null,openD={},saveT=null,rev=0;
+var S={students:[],lessons:[],settings:{}},tab='today',sched='up',pastN=40,wkStart=null,selDay=null,undoSnap=null,sheet=null,sumM='',invImg=null,invLang='th',msgEn=false,armed=null,bk=null,openD={},saveT=null,rev=0;
 var SB_URL='https://ailjqgahjjnlhlabooip.supabase.co',SB_KEY='sb_publishable_B_zlp3cP_yNkMl60QPQtGA_kxccCL0j',SYNC_CODE='4cc2bf33cc5bbc84a25190466d542fe2dadffafc';
 var LS='tutor-schedule-v1',MK='tutor-meta-v1',NK='tutor-notif-v1';
 var baseTs=0,dirty=false,pulling=false;
@@ -277,10 +279,11 @@ function rewards(){
   if(first||news.length){c.bd=had;save()}
   if(news.length){var go=function(){burst();toast('🏆 ได้เหรียญ: '+news[0].t)};if(document.querySelector('.toast.u'))setTimeout(go,5200);else go()}
 }
-var PAL=[{c:'#7a3fb0',e:'🦉'},{c:'#c0392b',e:'🦊'},{c:'#1f7a45',e:'🐸'},{c:'#2563a8',e:'🐳'},{c:'#c27a0e',e:'🦁'},{c:'#b0397a',e:'🦄'}];
+var PAL=[{c:'#7048e8'},{c:'#e8590c'},{c:'#2f9e44'},{c:'#1c7ed6'},{c:'#d6336c'},{c:'#0c8599'}];
+function initial(n){n=String(n||'').trim().replace(/^(น้อง|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.)\s*/,'').replace(/^[เแโใไ]+/,'');var ch=n.charAt(0)||'?';return /[a-z]/i.test(ch)?ch.toUpperCase():ch}
 function sci(s){return s.ci!=null?s.ci:Math.max(0,S.students.indexOf(s))}
 function sty(sid){var s=stu(sid);return PAL[(s?sci(s):0)%PAL.length]}
-function av(sid,lg){var c=sty(sid);return '<span class="av'+(lg?' lg':'')+'" style="--c:'+c.c+'">'+c.e+'</span>'}
+function av(sid,lg){var c=sty(sid),s=stu(sid);return '<span class="av'+(lg?' lg':'')+'" style="--c:'+c.c+'" aria-hidden="true">'+esc(initial(s?s.name:''))+'</span>'}
 function burst(el){var r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0},x=r.left+r.width/2,y=r.top+r.height/2,em=['⭐','🎉','✨','🌟','💚'];for(var i=0;i<14;i++){var q=document.createElement('span'),a=Math.random()*6.28,dd=50+Math.random()*70;q.className='pf';q.textContent=em[i%5];q.style.cssText='left:'+x+'px;top:'+y+'px;--dx:'+Math.cos(a)*dd+'px;--dy:'+(Math.sin(a)*dd-30)+'px';document.body.appendChild(q);setTimeout((function(n){return function(){n.remove()}})(q),900)}}
 function toast(m,undo){document.querySelectorAll('.toast').forEach(function(x){x.remove()});var t=document.createElement('div');t.className='toast'+(undo?' u':'');t.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button class="ub" data-act="undo">เลิกทำ</button>':'');document.body.appendChild(t);undoSnap=undo||null;setTimeout(function(){t.remove();if(undo&&undoSnap===undo)undoSnap=null},undo?5000:2400)}
 function snapStr(){return JSON.stringify(snap())}
@@ -502,7 +505,7 @@ function lessonSheet(){
 function stuSheet(){
   var E=sheet.id?stu(sheet.id):null;if(sheet.id&&!E){sheet=null;return ''}
   var ci=E?sci(E):S.students.length%PAL.length,h='<div class="fg"><label class="f full">ชื่อนักเรียน<input id="n-n" value="'+esc(E?E.name:'')+'" placeholder="เช่น น้องฟ้า ม.2"></label><label class="f full">ค่าเรียนต่อชั่วโมง (บาท)<input type="number" id="n-r" min="0" inputmode="numeric" value="'+(E?E.rate:300)+'"></label>';
-  h+='<div class="full"><div class="meta" style="margin-bottom:6px">สีประจำตัว</div><div class="opts">'+PAL.map(function(p,i){return opt('n-c',i,p.e,ci===i,'sw','--c:'+p.c)}).join('')+'</div></div></div>';
+  h+='<div class="full"><div class="meta" style="margin-bottom:6px">สีประจำตัว</div><div class="opts">'+PAL.map(function(p,i){return opt('n-c',i,'',ci===i,'sw','--c:'+p.c)}).join('')+'</div></div></div>';
   h+='<div class="stack" style="margin-top:16px"><button class="btn block" data-act="savestu" data-id="'+(E?E.id:'')+'">'+(E?'บันทึก':'เพิ่มนักเรียน')+'</button></div>';
   if(E){
     var tt=pkgTotal(E),r=credits(E.id);
@@ -520,11 +523,11 @@ function msgSheet(){
   return '<div class="stack"><textarea id="msg-t" rows="9" readonly>'+esc(parentMsg(s,ls,sum,msgEn))+'</textarea><div class="rowf" style="gap:8px"><button class="btn" style="flex:1" data-act="copymsg">คัดลอก</button>'+(navigator.share?'<button class="btn ghost" data-act="sharemsg">ส่งต่อ</button>':'')+'<button class="btn ghost" data-act="msglang">'+(msgEn?'ไทย':'English')+'</button></div></div>';
 }
 function invSheet(){
-  var sid=sheet.sid,s=stu(sid),ls=(dueBy()[sid]||[]).sort(sortL);if(!ls.length){sheet=null;return ''}
-  var sum=ls.reduce(function(a,l){return a+l.fee},0),d=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
-  var h='<div class="stack"><div class="inv"><div class="inv-h"><img src="'+ICON+'" alt=""><div><b>ใบแจ้งค่าสอน</b><span class="meta">วันที่ออก '+d+'</span></div></div><div class="nm" style="margin-bottom:6px">นักเรียน: '+esc(s?s.name:'')+'</div><table>'+ls.map(function(l){return '<tr><td>'+shortDate(l.date)+' · '+l.hours+' ชม.'+(l.note?'<div class="meta">'+esc(l.note)+'</div>':'')+'</td><td>'+baht(l.fee)+'</td></tr>'}).join('')+'<tr class="tot"><td>รวมที่ต้องชำระ ('+ls.length+' คาบ)</td><td>'+baht(sum)+'</td></tr></table></div>';
-  h+='<div class="rowf" style="gap:8px"><button class="btn" style="flex:1" data-act="invimg" data-id="'+sid+'">สร้างรูปใบแจ้ง</button><button class="btn ghost" data-act="invimg" data-lang="en" data-id="'+sid+'">English</button></div>';
-  if(invImg&&invImg.sid===sid)h+='<img src="'+invImg.url+'" alt="ใบแจ้งค่าสอน" style="width:100%;border-radius:12px;border:1px solid var(--line)"><button class="btn block" data-act="invdl">ส่ง / บันทึกรูป</button>';
+  var sid=sheet.sid,ls=dueBy()[sid]||[],c=S.settings||{};if(!ls.length){sheet=null;return ''}
+  var ok=invImg&&invImg.sid===sid&&invImg.lang===invLang,h='<div class="stack">';
+  h+=ok?'<img src="'+invImg.url+'" alt="ใบแจ้งค่าสอน" style="width:100%;border-radius:14px;box-shadow:var(--sh)">':'<div class="empty">กำลังสร้างใบแจ้ง…</div>';
+  h+='<div class="rowf" style="gap:8px"><button class="btn" style="flex:1" data-act="invdl"'+(ok?'':' disabled')+'>ส่ง / บันทึกรูป</button><button class="btn ghost" data-act="invlang">'+(invLang==='en'?'ภาษาไทย':'English')+'</button></div>';
+  if(!c.acc&&!c.pp)h+='<p class="meta" style="margin:0">ยังไม่มีเลขบัญชีหรือพร้อมเพย์ในใบแจ้ง ใส่ได้ที่ เพิ่มเติม → ข้อมูลในใบแจ้งค่าสอน</p>';
   return h+'</div>';
 }
 function renderSheet(){
@@ -555,74 +558,78 @@ function ppPayload(id,amt){
   var p=tlv('00','01')+tlv('01','12')+tlv('29',tlv('00','A000000677010111')+acc)+tlv('53','764')+tlv('54',amt.toFixed(2))+tlv('58','TH')+'6304';
   return p+crc16(p);
 }
-function makeInv(sid,lang){var en=lang==='en',loc=en?'en-GB':'th-TH';
-  var ls=S.lessons.filter(function(l){return l.sid===sid&&l.status==='done'&&!l.paid}).sort(function(a,b){return a.date<b.date?-1:1});
-  if(!ls.length)return;
-  var sum=ls.reduce(function(a,l){return a+l.fee},0),c=S.settings||{},s=stu(sid);
-  var F='"Noto Sans Thai Looped","Noto Sans Thai",Tahoma,sans-serif',W=720,P=36,FH='"Mali","Noto Sans Thai Looped",sans-serif',A='#7a3fb0',INK='#2a1f2d',MU='#6d5f6b',LN='#e3d4bb';
-  var fl=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 16px "Noto Sans Thai Looped"'),document.fonts.load('700 16px "Noto Sans Thai Looped"'),document.fonts.load('700 16px "Mali"')]).catch(function(){}):Promise.resolve();
+function makeInv(sid,lang){
+  var en=lang==='en',loc=en?'en-GB':'th-TH';
+  var ls=S.lessons.filter(function(l){return l.sid===sid&&l.status==='done'&&!l.paid}).sort(sortL);if(!ls.length)return;
+  var sum=ls.reduce(function(a,l){return a+l.fee},0),c=S.settings||{},s=stu(sid),sc=sty(sid);
+  var F='"Noto Sans Thai Looped","Noto Sans Thai",Tahoma,sans-serif',FH='"Mali","Noto Sans Thai Looped",sans-serif';
+  var W=760,P=56,ACC='#d92a3d',INK='#2b1a1d',MU='#86706f',LN='#f0e4df',BG='#fbefe9';
+  var fl=document.fonts&&document.fonts.load?Promise.all(['400 16px "Noto Sans Thai Looped"','600 16px "Noto Sans Thai Looped"','700 16px "Noto Sans Thai Looped"','700 16px "Mali"'].map(function(f){return document.fonts.load(f)})).catch(function(){}):Promise.resolve();
   var img=new Image(),ip=new Promise(function(r){img.onload=r;img.onerror=r});img.src=ICON;
   Promise.all([fl,ip]).then(function(){
     var d=new Date().toLocaleDateString(loc,{day:'numeric',month:'long',year:'numeric'});
-    var ppl=null;try{var pl=ppPayload(c.pp,sum);if(pl&&window.qrcode){ppl=qrcode(0,'M');ppl.addData(pl);ppl.make()}}catch(e){ppl=null}
-    var pay=!!(c.acc||c.bank||c.accname||ppl);
-    function paint(ctx){
-      var sc=sty(sid);
-      ctx.fillStyle='#fbf3e2';ctx.fillRect(0,0,W,6000);
-      ctx.fillStyle='#eadcc0';for(var yy=170;yy<2600;yy+=16)for(var xx=8;xx<W;xx+=16)ctx.fillRect(xx,yy,2,2);
-      ctx.fillStyle='#20332b';ctx.fillRect(0,0,W,148);ctx.fillStyle='#a8743a';ctx.fillRect(0,148,W,8);
-      ctx.save();rr(ctx,P,32,84,84,14);ctx.clip();try{ctx.drawImage(img,P,32,84,84)}catch(e){}ctx.restore();
-      ctx.strokeStyle='#f3efe3';ctx.lineWidth=3;rr(ctx,P,32,84,84,14);ctx.stroke();
+    var q=null;try{var pl=ppPayload(c.pp,sum);if(pl&&window.qrcode){q=qrcode(0,'M');q.addData(pl);q.make()}}catch(e){q=null}
+    var pay=!!(c.acc||c.bank||c.accname||q);
+    function paint(ctx,H){
       ctx.textBaseline='alphabetic';
-      txt(ctx,en?'Tutoring Invoice':'ใบแจ้งค่าสอน',P+104,68,'700 30px '+FH,'#fff');
-      txt(ctx,(en?'Issued: ':'วันที่ออก ')+d,P+104,96,'400 16px '+F,'#cfe3d6');
-      if(c.teacher)txt(ctx,(en?'Tutor: ':'ผู้สอน: ')+c.teacher,P+104,120,'400 16px '+F,'#cfe3d6');
-      var y=200;
-      txt(ctx,en?'Student':'นักเรียน',P,y-8,'400 14px '+F,MU);
-      var nm=sc.e+' '+(s?s.name:'');ctx.font='700 21px '+F;
-      var pw=Math.min(W-2*P,ctx.measureText(nm).width+36);
-      ctx.fillStyle=sc.c;rr(ctx,P,y,pw,40,20);ctx.fill();txt(ctx,nm,P+18,y+28,'700 21px '+F,'#fff','left',W-2*P-36);
-      y+=54;
-      ls.forEach(function(l,i){
-        var h=l.note?58:36;
-        if(i%2===0){ctx.fillStyle='rgba(122,63,176,0.07)';ctx.fillRect(P-8,y,W-2*P+16,h)}
-        ctx.fillStyle=sc.c;ctx.beginPath();ctx.arc(P+8,y+17,5,0,6.28);ctx.fill();
-        var dt=new Date(l.date+'T00:00:00').toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'})+' · '+l.hours+(en?(l.hours===1?' hr':' hrs'):' ชม.');
-        txt(ctx,dt,P+24,y+24,'400 18px '+F,INK);
-        txt(ctx,baht(l.fee),W-P,y+24,'400 18px '+F,INK,'right');
-        if(l.note)txt(ctx,l.note,P+24,y+46,'400 15px '+F,MU,'left',W-2*P-130);
-        y+=h;
+      ctx.fillStyle=BG;ctx.fillRect(0,0,W,H||4000);
+      if(H){ctx.save();ctx.shadowColor='rgba(120,40,40,.12)';ctx.shadowBlur=30;ctx.shadowOffsetY=8;ctx.fillStyle='#fff';rr(ctx,24,24,W-48,H-48,28);ctx.fill();ctx.restore();
+        ctx.save();rr(ctx,24,24,W-48,H-48,28);ctx.clip();ctx.fillStyle=ACC;ctx.fillRect(24,24,W-48,10);ctx.restore()}
+      var y=P+30;
+      ctx.save();rr(ctx,P,y,72,72,18);ctx.clip();try{ctx.drawImage(img,P,y,72,72)}catch(e){}ctx.restore();
+      txt(ctx,en?'Tuition Invoice':'ใบแจ้งค่าสอน',P+92,y+38,'700 30px '+FH,INK);
+      txt(ctx,en?'TUTORING · INVOICE':'TUTORING INVOICE',P+92,y+64,'600 13px '+F,MU);
+      txt(ctx,en?'Date':'วันที่',W-P,y+20,'400 13px '+F,MU,'right');
+      txt(ctx,d,W-P,y+42,'600 16px '+F,INK,'right');
+      if(c.teacher){txt(ctx,en?'Tutor':'ผู้สอน',W-P,y+64,'400 13px '+F,MU,'right');txt(ctx,c.teacher,W-P,y+84,'600 15px '+F,INK,'right',230)}
+      y+=110;
+      ctx.fillStyle=LN;ctx.fillRect(P,y,W-2*P,2);y+=34;
+      txt(ctx,en?'Billed to the parent of':'เรียน ผู้ปกครองของ',P,y,'400 14px '+F,MU);y+=16;
+      ctx.fillStyle=sc.c;ctx.beginPath();ctx.arc(P+24,y+24,24,0,6.283);ctx.fill();
+      txt(ctx,initial(s?s.name:''),P+24,y+33,'700 22px '+FH,'#fff','center');
+      txt(ctx,s?s.name:'',P+62,y+33,'700 24px '+F,INK,'left',W-2*P-62);
+      y+=78;
+      ctx.fillStyle='#fdf6f3';rr(ctx,P,y,W-2*P,38,10);ctx.fill();
+      txt(ctx,en?'DATE':'วันที่',P+16,y+25,'600 13px '+F,MU);
+      txt(ctx,en?'DETAILS':'รายละเอียด',P+210,y+25,'600 13px '+F,MU);
+      txt(ctx,en?'AMOUNT':'จำนวนเงิน',W-P-16,y+25,'600 13px '+F,MU,'right');
+      y+=38;
+      ls.forEach(function(l){
+        var dt=new Date(l.date+'T00:00:00').toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'});
+        txt(ctx,dt,P+16,y+30,'600 17px '+F,INK);
+        txt(ctx,l.hours+(en?(l.hours===1?' hour':' hours'):' ชั่วโมง'),P+16,y+52,'400 14px '+F,MU);
+        txt(ctx,l.note||(en?'Private lesson':'เรียนพิเศษ'),P+210,y+30,'400 16px '+F,l.note?INK:MU,'left',W-2*P-210-130);
+        txt(ctx,baht(l.fee),W-P-16,y+30,'600 17px '+F,INK,'right');
+        y+=68;ctx.fillStyle=LN;ctx.fillRect(P+16,y-1,W-2*P-32,1);
       });
-      y+=14;
-      var tt=0;if(s)(s.pkgs||[]).forEach(function(q){tt+=q.lessons});
-      if(tt){var u=tt-credits(sid);txt(ctx,(en?'Course progress: ':'ความคืบหน้าคอร์ส: ')+u+'/'+tt+(en?' lessons':' คาบ'),P,y+16,'400 16px '+F,MU);ctx.fillStyle=LN;rr(ctx,P,y+26,W-2*P,12,6);ctx.fill();ctx.fillStyle=sc.c;rr(ctx,P,y+26,Math.max(12,(W-2*P)*u/tt),12,6);ctx.fill();y+=58}
-      y+=10;
-      ctx.fillStyle='#fff';rr(ctx,P,y,W-2*P,72,16);ctx.fill();ctx.strokeStyle=sc.c;ctx.lineWidth=3;rr(ctx,P,y,W-2*P,72,16);ctx.stroke();
-      txt(ctx,en?'Total due':'รวมที่ต้องชำระ',P+20,y+32,'700 20px '+F,INK);
-      txt(ctx,ls.length+(en?(ls.length===1?' lesson':' lessons'):' คาบ'),P+20,y+56,'400 14px '+F,MU);
-      txt(ctx,baht(sum),W-P-20,y+48,'700 34px '+F,A,'right');
-      ctx.save();ctx.translate(W-P-130,y-12);ctx.rotate(-0.12);ctx.strokeStyle='rgba(192,57,43,0.75)';ctx.lineWidth=3;rr(ctx,0,0,104,32,8);ctx.stroke();txt(ctx,en?'DUE':'รอชำระ',52,23,'700 18px '+F,'rgba(192,57,43,0.85)','center');ctx.restore();
-      y+=72+22;
+      y+=18;
+      var tt=s?pkgTotal(s):0;
+      if(tt){var u=tt-credits(sid);txt(ctx,(en?'Course: ':'คอร์สเรียน: ')+(en?'used ':'ใช้ไปแล้ว ')+u+'/'+tt+(en?' lessons':' คาบ'),P,y+14,'400 15px '+F,MU);ctx.fillStyle=LN;rr(ctx,P,y+26,W-2*P,10,5);ctx.fill();ctx.fillStyle=sc.c;rr(ctx,P,y+26,Math.max(10,(W-2*P)*u/tt),10,5);ctx.fill();y+=60}
+      ctx.fillStyle='#fdecea';rr(ctx,P,y,W-2*P,96,18);ctx.fill();
+      txt(ctx,en?'Total due':'ยอดที่ต้องชำระ',P+24,y+42,'700 19px '+F,INK);
+      txt(ctx,ls.length+(en?(ls.length===1?' lesson':' lessons'):' คาบ'),P+24,y+68,'400 14px '+F,MU);
+      txt(ctx,baht(sum),W-P-24,y+62,'700 42px '+FH,ACC,'right');
+      y+=96+30;
       if(pay){
-        var bh=ppl?196:140,mw=W-2*P-44-(ppl?200:0);
-        ctx.fillStyle='#efe6ff';rr(ctx,P,y,W-2*P,bh,14);ctx.fill();
-        txt(ctx,en?'Pay to':'โอนชำระที่',P+22,y+34,'400 16px '+F,MU);
-        if(c.bank)txt(ctx,c.bank,P+22,y+64,'700 21px '+F,INK,'left',mw);
-        if(c.acc)txt(ctx,c.acc,P+22,y+102,'700 34px '+F,A);
-        if(c.accname)txt(ctx,(en?'Account name: ':'ชื่อบัญชี: ')+c.accname,P+22,y+126,'400 16px '+F,MU,'left',mw);
-        if(ppl){var n=ppl.getModuleCount(),cell=Math.max(3,Math.floor(150/n)),qs=cell*n,bx=W-P-18-(qs+16),by=y+(bh-(qs+16))/2;
-          ctx.fillStyle='#fff';rr(ctx,bx,by,qs+16,qs+16,10);ctx.fill();
-          ctx.fillStyle='#000';for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(ppl.isDark(r,k))ctx.fillRect(bx+8+k*cell,by+8+r*cell,cell,cell)}
-        y+=bh+20;
+        txt(ctx,en?'Payment details':'ช่องทางชำระเงิน',P,y,'600 14px '+F,MU);y+=14;
+        var bh=q?212:(c.accname?140:112),mw=W-2*P-48-(q?190:0);
+        ctx.strokeStyle=LN;ctx.lineWidth=2;rr(ctx,P,y,W-2*P,bh,18);ctx.stroke();
+        var ty=y+44;
+        if(c.bank){txt(ctx,c.bank,P+24,ty,'600 17px '+F,INK,'left',mw);ty+=42}
+        if(c.acc){txt(ctx,c.acc,P+24,ty,'700 30px '+FH,INK,'left',mw);ty+=32}
+        if(c.accname)txt(ctx,(en?'Account name ':'ชื่อบัญชี ')+c.accname,P+24,ty,'400 15px '+F,MU,'left',mw);
+        if(q){var n=q.getModuleCount(),cell=Math.max(3,Math.floor(140/n)),qs=cell*n,bx=W-P-24-qs,by=y+20;
+          ctx.fillStyle='#fff';ctx.fillRect(bx-6,by-6,qs+12,qs+12);ctx.fillStyle='#000';
+          for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))ctx.fillRect(bx+k*cell,by+r*cell,cell,cell);
+          txt(ctx,en?'Scan with PromptPay':'สแกนจ่ายพร้อมเพย์',bx+qs/2,by+qs+26,'400 13px '+F,MU,'center')}
+        y+=bh+30;
       }
-      ctx.setLineDash([6,6]);ctx.strokeStyle='#c9b48a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P,y+4);ctx.lineTo(W-P,y+4);ctx.stroke();ctx.setLineDash([]);
-      txt(ctx,en?'Thank you for your trust ✨':'ขอบคุณที่ไว้วางใจ ✨',W/2,y+38,'400 16px '+F,MU,'center');
-      return y+38+P;
+      txt(ctx,en?'Thank you for your trust':'ขอบคุณที่ไว้วางใจให้ดูแลการเรียน',W/2,y+8,'400 15px '+F,MU,'center');
+      return y+8+P+10;
     }
     var H=paint(document.createElement('canvas').getContext('2d'));
-    var cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;
-    var cx=cv.getContext('2d');cx.scale(2,2);paint(cx);
-    cv.toBlob(function(b){invImg={sid:sid,url:cv.toDataURL('image/png'),blob:b};renderSheet()},'image/png');
+    var cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;var cx=cv.getContext('2d');cx.scale(2,2);paint(cx,H);
+    cv.toBlob(function(b){invImg={sid:sid,lang:lang||'th',url:cv.toDataURL('image/png'),blob:b};if(sheet&&sheet.type==='inv')renderSheet()},'image/png');
   });
 }
 
@@ -675,7 +682,8 @@ document.addEventListener('click',function(e){
     sheet=null;renderSheet();toast(a==='sercancel'?'ยกเลิกที่เหลือแล้ว':'เลื่อนทั้งชุดแล้ว');change()}}
   else if(a==='paysid'){var U6=snapStr();S.lessons.forEach(function(l){if(l.sid===id&&l.status==='done'&&!l.paid){l.paid=true;l.paidAt=today()}});burst(b);toast('รับชำระแล้ว 💰',U6);change()}
   else if(a==='msgopen'){openSheet({type:'msg',sid:id})}
-  else if(a==='invopen'){invImg=null;openSheet({type:'inv',sid:id})}
+  else if(a==='invopen'){invImg=null;invLang='th';openSheet({type:'inv',sid:id});makeInv(id,invLang)}
+  else if(a==='invlang'){invLang=invLang==='en'?'th':'en';invImg=null;renderSheet();makeInv(sheet.sid,invLang)}
   else if(a==='msglang'){msgEn=!msgEn;renderSheet()}
   else if(a==='copymsg'){var ta=$('msg-t'),txt=ta.value,ok=function(){b.textContent='คัดลอกแล้ว ✓'};ta.select();try{navigator.clipboard.writeText(txt).then(ok,function(){try{document.execCommand('copy');ok()}catch(x){}})}catch(x){try{document.execCommand('copy');ok()}catch(y){}}}
   else if(a==='sharemsg'){try{navigator.share({text:$('msg-t').value}).catch(function(){})}catch(x){}}

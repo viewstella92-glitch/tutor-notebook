@@ -1,4 +1,4 @@
-const C = 'tutor-v4';
+const C = 'tutor-v5';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then((c) => c.addAll(['./', 'index.html', 'icon-192.png', 'icon-512.png'])).catch(() => {}));
