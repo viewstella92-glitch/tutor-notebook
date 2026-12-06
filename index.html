@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>สมุดติวเตอร์ – ตารางสอนและค่าเรียน</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#20332b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Noto+Sans+Thai+Looped:wght@400;500;700&display=swap" rel="stylesheet">
@@ -74,11 +80,23 @@ nav button{white-space:nowrap;font-size:.85rem;padding:9px 2px}
 .bw i{display:block;width:100%;min-height:2px;border-radius:6px 6px 0 0;background:var(--line)}.bw i.cur{background:var(--acc)}
 .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--warn);pointer-events:none}.goal span{position:absolute;right:0;top:-18px;font-size:.78rem;color:var(--warn);background:var(--card);padding:0 4px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#20332b;color:#fff;padding:10px 16px;border-radius:99px;z-index:60;font-size:.95rem;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#auth.on{display:flex}
+.authbox{width:100%;max-width:360px;background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:20px;display:grid;gap:10px;text-align:center}
+.authbox img{width:72px;height:72px;border-radius:14px;margin:0 auto;border:3px solid #a8743a;image-rendering:pixelated}
+.authbox .err{color:var(--warn);font-size:.88rem;min-height:1.2em}
+.lv{margin-top:6px}.lvt{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:#cfe3d6}
+.lvb{height:8px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-top:3px}.lvb i{display:block;height:100%;background:#ffd36b;border-radius:99px;transition:width .6s}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.bd{border:1px dashed var(--line);border-radius:12px;padding:8px;text-align:center;font-size:.82rem;color:var(--mute);filter:grayscale(1);opacity:.55}
+.bd.on{filter:none;opacity:1;border:2px solid var(--acc);color:var(--ink)}
+.bd b{display:block;font-size:1.6rem}
 </style>
 </head>
 <body>
+<div id="auth"><div class="authbox"><img id="authimg" alt=""><h1 style="margin:0">สมุดติวเตอร์</h1><div class="meta">ล็อกอินเพื่อให้ข้อมูลซิงก์ทุกเครื่อง</div><input id="a-e" type="email" placeholder="อีเมล" autocomplete="email"><input id="a-p" type="password" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัว)" autocomplete="current-password"><div class="err" id="a-err"></div><button class="btn" id="a-in">เข้าสู่ระบบ</button><button class="btn ghost" id="a-up">สมัครใช้งานครั้งแรก</button></div></div>
 <main>
-<div class="board"><img id="hdrimg" alt="" width="64" height="64"><div><h1>สมุดติวเตอร์</h1><div class="bsub" id="date"></div></div></div>
+<div class="board"><img id="hdrimg" alt="" width="64" height="64"><div style="flex:1;min-width:0"><h1>สมุดติวเตอร์</h1><div class="bsub" id="date"></div><div class="lv" id="lv"></div></div></div>
 <p class="sub" id="sync">กำลังโหลดข้อมูล…</p>
 <div class="sum">
   <div><b id="income">฿0</b><span>รับแล้วเดือนนี้</span></div>
@@ -91,14 +109,15 @@ nav button{white-space:nowrap;font-size:.85rem;padding:9px 2px}
   <button role="tab" data-t="sum" aria-selected="false">📊 สรุป</button>
 </nav>
 <section id="view"></section>
-<p class="foot">ข้อมูลบันทึกอัตโนมัติ</p>
+<p class="foot">ข้อมูลบันทึกอัตโนมัติ · <button class="x" id="logout">ออกจากระบบ</button></p>
 </main>
 <script>
 (function(){
 try{var q=document.createElement('script');q.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';q.async=true;document.head.appendChild(q)}catch(e){}
 window.addEventListener('error',function(ev){var el=document.getElementById('sync');if(el)el.textContent='เกิดข้อผิดพลาด: '+(ev.message||'ไม่ทราบสาเหตุ')});
 window.addEventListener('unhandledrejection',function(ev){var el=document.getElementById('sync');if(el&&ev.reason)el.textContent='เกิดข้อผิดพลาด: '+String(ev.reason.message||ev.reason).slice(0,120)});
-var S={students:[],lessons:[]},tab='sched',showForm=false,showPast=false,editId=null,msgSid=null,sumM=today().slice(0,7),bk=null,invSid=null,invImg=null,pkgSid=null,serSel=null,msgEn=false,armed=null,saveT=null,dbDoc=null;
+var S={students:[],lessons:[]},tab='sched',showForm=false,showPast=false,editId=null,msgSid=null,sumM=today().slice(0,7),bk=null,invSid=null,invImg=null,pkgSid=null,serSel=null,msgEn=false,armed=null,saveT=null,dbDoc=null,sb=null,me=null,lastSync=0,dirty=false;
+var SB_URL='https://ailjqgahjjnlhlabooip.supabase.co',SB_KEY='sb_publishable_B_zlp3cP_yNkMl60QPQtGA_kxccCL0j';
 var LS='tutor-schedule-v1';var ICON='data:image/webp;base64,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';
 function $(id){return document.getElementById(id)}
 function uid(){return Math.random().toString(36).slice(2,9)}
@@ -119,13 +138,78 @@ function parentMsg(s,ls,sum,en){
 function loadLocal(){try{var r=localStorage.getItem(LS);if(r){var o=JSON.parse(r);if(o&&o.students&&o.lessons)return o}}catch(e){}return null}
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  if(!dbDoc)return;
+  if(!sb||!me)return;
+  dirty=true;
   clearTimeout(saveT);
-  saveT=setTimeout(function(){
-    dbDoc.set({students:S.students,lessons:S.lessons,settings:S.settings||{}}).then(function(){$('sync').textContent='บันทึกแล้ว'}).catch(function(){$('sync').textContent='บันทึกในเครื่องนี้ (ซิงก์ไม่สำเร็จ)'});
-  },600);
+  saveT=setTimeout(pushRemote,600);
 }
-function change(){save();render()}
+function pushRemote(){
+  if(!sb||!me)return Promise.resolve();
+  var ts=new Date().toISOString();
+  return sb.from('tutor_docs').upsert({user_id:me,data:{students:S.students,lessons:S.lessons,settings:S.settings||{}},updated_at:ts}).then(function(r){
+    if(r.error){$('sync').textContent='บันทึกในเครื่องนี้ (ซิงก์ไม่สำเร็จ)';return}
+    lastSync=Date.parse(ts);dirty=false;$('sync').textContent='บันทึกแล้ว ☁️';
+  });
+}
+function pullRemote(initial){
+  if(!sb||!me)return Promise.resolve();
+  return sb.from('tutor_docs').select('data,updated_at').eq('user_id',me).maybeSingle().then(function(r){
+    if(r.error){$('sync').textContent='ซิงก์ไม่สำเร็จ ใช้ข้อมูลในเครื่องนี้';return}
+    var row=r.data;
+    if(row&&row.data&&row.data.students&&row.data.lessons){
+      if(initial||Date.parse(row.updated_at)>lastSync){
+        S={students:row.data.students,lessons:row.data.lessons,settings:row.data.settings||{}};
+        lastSync=Date.parse(row.updated_at);dirty=false;
+        try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+        $('sync').textContent='ซิงก์แล้ว ☁️';render();
+      }
+    }else{return pushRemote()}
+  });
+}
+function change(){save();render();setTimeout(rewards,700)}
+
+/* ---- เกม: XP / เลเวล / สตรีค / เหรียญ ---- */
+var TITLES=['ครูฝึกหัด','ครูมือใหม่','ครูประจำ','ครูเก๋า','ครูดาวเด่น','ครูมือทอง','ครูตำนาน','ปรมาจารย์'];
+function weekKey(d){var t=new Date(d+'T00:00:00'),dow=(t.getDay()+6)%7;return addDays(d,-dow)}
+function stats(){
+  var done=S.lessons.filter(function(l){return l.status==='done'}),hrs=0,paidN=0;
+  done.forEach(function(l){hrs+=l.hours;if(l.paid)paidN++});
+  var xp=Math.round(hrs*10+paidN*5),lv=Math.floor(Math.sqrt(xp/20))+1;
+  var wk={};done.forEach(function(l){wk[weekKey(l.date)]=1});
+  var st=0,k=weekKey(today());if(!wk[k])k=addDays(k,-7);
+  while(wk[k]){st++;k=addDays(k,-7)}
+  return {n:done.length,hrs:hrs,xp:xp,lv:lv,cur:20*(lv-1)*(lv-1),nxt:20*lv*lv,streak:st};
+}
+function badges(st){
+  var due=0;S.lessons.forEach(function(l){if(l.status==='done'&&!l.paid)due+=l.fee});
+  var g=Number((S.settings||{}).goal)||0,cur=incM(today().slice(0,7));
+  return [
+    {id:'first',e:'🌱',t:'สอนคาบแรก',on:st.n>=1},
+    {id:'n10',e:'📚',t:'สอนครบ 10 คาบ',on:st.n>=10},
+    {id:'n50',e:'🏅',t:'สอนครบ 50 คาบ',on:st.n>=50},
+    {id:'h100',e:'⏱️',t:'สอนครบ 100 ชม.',on:st.hrs>=100},
+    {id:'s4',e:'🔥',t:'สอนต่อเนื่อง 4 สัปดาห์',on:st.streak>=4},
+    {id:'clear',e:'💰',t:'ไม่มีค่าเรียนค้าง',on:st.n>=1&&due===0},
+    {id:'goal',e:'🎯',t:'ถึงเป้ารายได้เดือนนี้',on:g>0&&cur>=g},
+    {id:'stu3',e:'🎒',t:'มีนักเรียน 3 คน',on:S.students.length>=3}
+  ];
+}
+function lvbar(){
+  var s=stats(),t=TITLES[Math.min(s.lv-1,TITLES.length-1)],el=$('lv');if(!el)return;
+  el.innerHTML='<div class="lvt"><span>Lv.'+s.lv+' '+t+'</span><span>'+s.xp+'/'+s.nxt+' XP'+(s.streak?' · 🔥'+s.streak+' สัปดาห์':'')+'</span></div><div class="lvb"><i style="width:'+Math.round((s.xp-s.cur)/(s.nxt-s.cur)*100)+'%"></i></div>';
+}
+function badgeHTML(){
+  var st=stats(),had=(S.settings||{}).bd||[],bs=badges(st);
+  return '<div class="item"><div class="nm">🏆 ตู้รางวัล</div><div class="bdg">'+bs.map(function(b){var on=b.on||had.indexOf(b.id)>=0;return '<div class="bd'+(on?' on':'')+'"><b>'+b.e+'</b>'+b.t+'</div>'}).join('')+'</div></div>';
+}
+function rewards(){
+  var st=stats(),bs=badges(st),c=S.settings=S.settings||{},first=!c.bd,had=c.bd||[],news=[];
+  bs.forEach(function(b){if(b.on&&had.indexOf(b.id)<0){had.push(b.id);if(!first)news.push(b)}});
+  var lvUp=c.lv&&st.lv>c.lv;
+  if(first||c.lv!==st.lv||news.length){c.bd=had;c.lv=st.lv;save()}
+  if(lvUp){burst();toast('⬆️ เลเวลอัป! Lv.'+st.lv+' '+TITLES[Math.min(st.lv-1,TITLES.length-1)])}
+  else if(news.length){burst();toast('🏆 ได้เหรียญ: '+news[0].t)}
+}
 
 function totals(){
   var hi=$('hdrimg');if(hi&&!hi.getAttribute('src'))hi.src=ICON;$('date').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
@@ -189,7 +273,7 @@ function sumHTML(){
   S.students.forEach(function(s){(s.pkgs||[]).forEach(function(p){if(p.date.slice(0,7)===sumM){var r=by[s.id]=by[s.id]||{n:0,h:0,fee:0,got:0};r.got+=p.price;T.got+=p.price}})});
   var h='<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" data-act="mprev">‹ ก่อนหน้า</button><b>'+lab+'</b><button class="btn sm ghost" data-act="mnext">ถัดไป ›</button></div>';
   h+='<div class="sum"><div><b>'+T.n+' คาบ</b><span>สอนแล้ว ('+T.h+' ชม.)</span></div><div><b>'+baht(T.got)+'</b><span>รับแล้วในเดือน (ค่าสอนรวม '+baht(T.fee)+')</span></div></div>';
-  h+=chartHTML();
+  h+=badgeHTML();h+=chartHTML();
   var ks=Object.keys(by).filter(function(k){return by[k].n||by[k].got});
   if(!ks.length)return h+'<div class="empty">ไม่มีข้อมูลในเดือนนี้</div>';
   return h+ks.map(function(k){var r=by[k],s=stu(k);return '<div class="item"><div class="row"><span class="nm">'+esc(s?s.name:'(นักเรียนที่ลบแล้ว)')+'</span><b>'+baht(r.got)+'</b></div><div class="meta">สอน '+r.n+' คาบ · '+r.h+' ชม. · ค่าสอน '+baht(r.fee)+' · ยอดตัวหนาคือที่รับแล้ว</div></div>'}).join('');
@@ -298,7 +382,7 @@ var PAL=[{c:'#7a3fb0',e:'🦉'},{c:'#c0392b',e:'🦊'},{c:'#1f7a45',e:'🐸'},{c
 function sci(s){return s.ci!=null?s.ci:Math.max(0,S.students.indexOf(s))}
 function sty(sid){var s=stu(sid);return PAL[(s?sci(s):0)%PAL.length]}
 function burst(el){var r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0},x=r.left+r.width/2,y=r.top+r.height/2,em=['⭐','🎉','✨','🌟','💜'];for(var i=0;i<14;i++){var q=document.createElement('span'),a=Math.random()*6.28,dd=50+Math.random()*70;q.className='pf';q.textContent=em[i%5];q.style.cssText='left:'+x+'px;top:'+y+'px;--dx:'+Math.cos(a)*dd+'px;--dy:'+(Math.sin(a)*dd-30)+'px';document.body.appendChild(q);setTimeout((function(n){return function(){n.remove()}})(q),900)}}
-function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+function toast(m){document.querySelectorAll('.toast').forEach(function(x){x.remove()});var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
 function todayHTML(){
   var t=today(),m=t.slice(0,7),ls=S.lessons.filter(function(l){return l.date===t&&l.status!=='cancel'}).sort(function(a,b){return a.time<b.time?-1:1});
   var h='<div class="today"><div class="th">✨ วันนี้'+(ls.length?' '+ls.length+' คาบ':'')+'</div>';
@@ -333,7 +417,7 @@ function stuHTML(){
 }
 
 function render(){
-  totals();
+  totals();lvbar();
   var tabs=document.querySelectorAll('nav button');
   for(var i=0;i<tabs.length;i++)tabs[i].setAttribute('aria-selected',tabs[i].dataset.t===tab?'true':'false');
   $('view').innerHTML=tab==='sched'?schedHTML():tab==='pay'?payHTML():tab==='sum'?sumHTML():stuHTML()+setHTML()+bkHTML();
@@ -410,20 +494,33 @@ var local=loadLocal();if(local)S=local;else{S=JSON.parse(JSON.stringify(SEED));l
 $('sync').textContent=local?'บันทึกในเครื่องนี้':'เริ่มต้นใช้งาน: เพิ่มนักเรียนคนแรก';
 render();
 
-if(window.claude&&claude.use){
-  Promise.all([claude.use('db'),claude.use('user')]).then(function(r){
-    var db=r[0],user=r[1];if(!db||!user)return;
-    return user.id().then(function(id){
-      if(!id)return;
-      dbDoc=db.doc('data/users/'+id+'/tutor');
-      return dbDoc.get().then(function(snap){
-        if(snap.exists){var d=snap.data();if(d&&d.students&&d.lessons){S=JSON.parse(JSON.stringify({students:d.students,lessons:d.lessons,settings:d.settings||{}}));try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}}
-        else if(S.students.length||S.lessons.length){dbDoc.set({students:S.students,lessons:S.lessons,settings:S.settings||{}})}
-        $('sync').textContent='ซิงก์กับบัญชีของคุณแล้ว';render();
-      });
-    });
-  }).catch(function(){$('sync').textContent='ซิงก์ไม่สำเร็จ ข้อมูลเก็บในเครื่องนี้เท่านั้น'});
+function showAuth(on,msg){$('auth').className=on?'on':'';if(msg)$('a-err').textContent=msg}
+function afterLogin(user){me=user.id;showAuth(false);$('sync').textContent='กำลังซิงก์…';pullRemote(true)}
+function doAuth(up){
+  var e=$('a-e').value.trim(),p=$('a-p').value;
+  if(!e||p.length<8){$('a-err').textContent='ใส่อีเมลและรหัสผ่านอย่างน้อย 8 ตัว';return}
+  $('a-err').textContent='กำลังดำเนินการ…';
+  (up?sb.auth.signUp({email:e,password:p}):sb.auth.signInWithPassword({email:e,password:p})).then(function(r){
+    if(r.error){$('a-err').textContent='ไม่สำเร็จ: '+r.error.message;return}
+    if(r.data&&r.data.session){afterLogin(r.data.user)}
+    else{$('a-err').textContent='สมัครแล้ว กรุณายืนยันอีเมล แล้วกลับมาเข้าสู่ระบบ'}
+  });
 }
+try{
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  $('authimg').src=ICON;
+  $('a-in').onclick=function(){doAuth(false)};
+  $('a-up').onclick=function(){doAuth(true)};
+  $('logout').onclick=function(){
+    (dirty?pushRemote():Promise.resolve()).then(function(){return sb.auth.signOut()}).then(function(){
+      me=null;try{localStorage.removeItem(LS)}catch(e){}
+      S={students:[],lessons:[],settings:{}};render();showAuth(true,'ออกจากระบบแล้ว');
+    });
+  };
+  sb.auth.getSession().then(function(r){var ses=r.data&&r.data.session;if(ses)afterLogin(ses.user);else showAuth(true)});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&me&&!dirty)pullRemote(false)});
+}catch(e){$('sync').textContent='ซิงก์ไม่ได้ ใช้ข้อมูลในเครื่องนี้'}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
 </script>
 </body>
